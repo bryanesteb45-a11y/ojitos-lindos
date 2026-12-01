@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ojitos lindos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #fbf9f6;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-primary: #2c2825;
+      --text-secondary: #6b625b;
+      --accent: #a66e68;
+      --border-subtle: rgba(166, 110, 104, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Tulipanes minimalistas de fondo */
+    .tulip-bg {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+    }
+
+    .tulip-top-left {
+      top: -20px;
+      left: -20px;
+      width: 260px;
+      height: auto;
+      transform: rotate(12deg);
+    }
+
+    .tulip-bottom-right {
+      bottom: -20px;
+      right: -20px;
+      width: 280px;
+      height: auto;
+      transform: rotate(-165deg);
+    }
+
+    /* Pantalla inicial minimalista */
+    #intro-screen {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      padding: 3.5rem 2rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(44, 40, 37, 0.04);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      display: none;
+    }
+
+    .intro-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .intro-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-primary);
+      margin-bottom: 2.2rem;
+    }
+
+    .btn-open {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      padding: 0.8rem 2.2rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    /* Contenedor de la carta */
+    #letter-container {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 3rem 2.5rem;
+      box-shadow: 0 16px 40px rgba(44, 40, 37, 0.05);
+      backdrop-filter: blur(8px);
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #letter-container.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Reproductor minimalista */
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      margin-bottom: 2.2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .song-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .song-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .song-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+
+    .music-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-minimal {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.45rem 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-minimal:hover {
+      border-color: var(--text-primary);
+      background: rgba(44, 40, 37, 0.03);
+    }
+
+    /* Cuerpo de la carta */
+    .letter-salutation {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .letter-body p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.24rem;
+      line-height: 1.85;
+      color: var(--text-primary);
+      margin-bottom: 1.35rem;
+      text-align: left;
+    }
+
+    .letter-closing {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .letter-closing p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      line-height: 1.75;
+      margin-bottom: 0.4rem;
+    }
+
+    .postscript {
+      margin-top: 2rem;
+      padding: 1.25rem 1.4rem;
+      background: rgba(166, 110, 104, 0.05);
+      border-left: 2px solid var(--accent);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    /* Herramienta QR discreta */
+    .qr-toggle-wrapper {
+      margin-top: 3rem;
+      text-align: center;
+    }
+
+    .qr-panel {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      background: #ffffff;
+    }
+
+    .qr-panel.open {
+      display: block;
+    }
+
+    .qr-input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .qr-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      border-radius: 2px;
+    }
+
+    #qrcode-box {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    #yt-player-hidden {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      #letter-container {
+        padding: 2.2rem 1.5rem;
+      }
+      .letter-body p {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ilustraciones minimalistas de tulipanes de fondo -->
+  <svg class="tulip-bg tulip-top-left" viewBox="0 0 240 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M120 310 C118 240, 110 180, 115 120" stroke="#7b8f74" stroke-width="2" stroke-linecap="round"/>
+    <path d="M114 235 C85 215, 65 180, 75 150 C95 170, 108 200, 114 235 Z" fill="#8ea187" fill-opacity="0.45"/>
+    <path d="M116 210 C145 190, 165 160, 155 130 C135 150, 122 180, 116 210 Z" fill="#8ea187" fill-opacity="0.35"/>
+    <path d="M115 125 C90 125, 82 85, 95 55 C104 72, 110 85, 115 125 Z" fill="#c98a84" fill-opacity="0.65"/>
+    <path d="M115 125 C140 125, 148 85, 135 55 C126 72, 120 85, 115 125 Z" fill="#b87670" fill-opacity="0.65"/>
+    <path d="M100 122 C98 85, 115 48, 115 48 C115 48, 132 85, 130 122 C120 126, 110 126, 100 122 Z" fill="#d99b95" fill-opacity="0.75"/>
+
+    <path d="M65 310 C62 255, 52 210, 56 165" stroke="#7b8f74" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M56 168 C38 168, 32 138, 42 115 C48 128, 52 138, 56 168 Z" fill="#c98a84" fill-opacity="0.5"/>
+    <path d="M56 168 C74 168, 80 138, 70 115 C64 128, 60 138, 56 168 Z" fill="#b87670" fill-opacity="0.5"/>
+    <path d="M45 166 C44 138, 56 110, 56 110 C56 110, 68 138, 67 166 Z" fill="#d99b95" fill-opacity="0.6"/>
+  </svg>
+
+  <svg class="tulip-bg tulip-bottom-right" viewBox="0 0 240 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M120 310 C118 240, 110 180, 115 120" stroke="#7b8f74" stroke-width="2" stroke-linecap="round"/>
+    <path d="M114 235 C85 215, 65 180, 75 150 C95 170, 108 200, 114 235 Z" fill="#8ea187" fill-opacity="0.45"/>
+    <path d="M116 210 C145 190, 165 160, 155 130 C135 150, 122 180, 116 210 Z" fill="#8ea187" fill-opacity="0.35"/>
+    <path d="M115 125 C90 125, 82 85, 95 55 C104 72, 110 85, 115 125 Z" fill="#c98a84" fill-opacity="0.65"/>
+    <path d="M115 125 C140 125, 148 85, 135 55 C126 72, 120 85, 115 125 Z" fill="#b87670" fill-opacity="0.65"/>
+    <path d="M100 122 C98 85, 115 48, 115 48 C115 48, 132 85, 130 122 C120 126, 110 126, 100 122 Z" fill="#d99b95" fill-opacity="0.75"/>
+
+    <path d="M175 310 C172 255, 162 210, 166 165" stroke="#7b8f74" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M166 168 C148 168, 142 138, 152 115 C158 128, 162 138, 166 168 Z" fill="#c98a84" fill-opacity="0.5"/>
+    <path d="M166 168 C184 168, 190 138, 180 115 C174 128, 170 138, 166 168 Z" fill="#b87670" fill-opacity="0.5"/>
+    <path d="M155 166 C154 138, 166 110, 166 110 C166 110, 178 138, 177 166 Z" fill="#d99b95" fill-opacity="0.6"/>
+  </svg>
+
+  <!-- Pantalla inicial minimalista -->
+  <div id="intro-screen">
+    <p class="intro-label">Para ti</p>
+    <h1 class="intro-title">Ojitos lindos</h1>
+    <button class="btn-open" onclick="openLetter()">Abrir</button>
+  </div>
+
+  <!-- Contenedor principal de la carta -->
+  <main id="letter-container">
+    <div class="music-bar">
+      <div class="song-info">
+        <span class="song-tag">Banda sonora</span>
+        <span class="song-name">50 Mil Pies</span>
+      </div>
+      <div class="music-actions">
+        <button id="play-toggle-btn" class="btn-minimal" onclick="togglePlay()">Reproducir</button>
+        <a href="https://youtu.be/2brTzJXlrdw?si=fqZJbpsRsF8SVoM6" target="_blank" rel="noopener" class="btn-minimal">YouTube</a>
+      </div>
+    </div>
+
+    <div class="letter-salutation">Ojitos lindos:</div>
+
+    <div class="letter-body">
+      <p>Recuerdo que así te decía, ya que fue en lo primero que en ti me fijé. Te escribo porque siento que ayer me quedaron demasiadas cosas por decir. Esta es una carta de perdón y amor: perdón para ti y para mí, y amor por nosotros, amor por nuestras almas, amor por nuestras vidas. No es una carta de reconciliación.</p>
+
+      <p>Empezaré diciendo que te odio: te odio con las mismas fuerzas con las que se ama, te odio como se odia lo que nunca pudo ser, te odio como odian los que aman, te odio como odio ver caer la lluvia, te odio como odio leer poemas de amor... Te odio con todo mi amor.</p>
+
+      <p>Todas mis definiciones de odio son contradictorias, y eso se debe a mi egoísmo y a mi tanta falta de aceptación. Debí aceptar que no eras perfecta, debí aceptar que todos damos lo que tenemos en el alma, debí aceptar que no todo es amor, debí aceptar que cada quien vive su vida a un ritmo distinto.</p>
+
+      <p>Te vi con ojos de amor y te idealicé; ese fue el mayor error, pues te condené a una pronta decepción. Llegaron las mentiras, errores, dudas, incertidumbre, ciclos por terminar y más mentiras, unas sobre otras; mentiras que luego se convirtieron en una bola de fuego que destruyó todo lo que pudo ser.</p>
+
+      <p>No eres la única culpable: también mentí, no fui totalmente sincero... ¡Pero mierda, quería que fueras vos!</p>
+
+      <p>Después de todo lo que pasó te cogí muchísima rabia; mi corazón se llenó de odio y rencor. No soportaba verte, ni tan siquiera quería que mis amigos te mencionaran. Te empecé a odiar de una forma mayúscula, decía que eras la peor porquería que en mi vida se había cruzado, y todo ese dolor me hizo llegar a un punto al que no debí llegar: volví a hablar con una persona del pasado solo para olvidarme de toda la mierda que me estaba lloviendo y, en su momento, funcionó. Pero de nada me sirvió, ya que mi corazón no se sentía en paz y sabía que el dolor que usted me había causado era tan grande y tan significativo que estar con alguien más no me serviría de nada.</p>
+
+      <p>Te pido disculpas por lo que sea que Fabiana te haya dicho o escrito; esa es medio atravesada.</p>
+
+      <p>Hoy no estoy ni hablo con nadie, y lo hago por mi paz mental y emocional; debo sanar y ser amor por mí y por las personas que aún confían en ese sentimiento.</p>
+
+      <p>Laura, yo sí quería una bebé con tus ojos; realmente anhelaba una nenita con ojos color miel y ricitos de oro. Yo sinceramente quería que fueras vos.</p>
+    </div>
+
+    <div class="letter-closing">
+      <p>Te perdono, te perdono de corazón ❤️</p>
+      <p>Te perdono con todo mi amor.</p>
+    </div>
+
+    <div class="postscript">
+      Ojitos lindos, &nbsp;No tengo dudas, ya sé que el placer es doloroso<br>
+      Y que no todo lo que mata es venenoso (50 mil piex)
+    </div>
+
+    <!-- Generador QR discreto -->
+    <div class="qr-toggle-wrapper">
+      <button class="btn-minimal" onclick="toggleQrPanel()">Generar código QR</button>
+      <div id="qr-panel" class="qr-panel">
+        <div class="qr-input-group">
+          <input type="text" id="qr-url-input" class="qr-input" placeholder="Pega aquí el enlace público de esta página...">
+          <button class="btn-minimal" onclick="generateQR()">Crear QR</button>
+        </div>
+        <div id="qrcode-box"></div>
+        <button id="download-qr-btn" class="btn-minimal" style="display:none; margin: 0 auto;" onclick="downloadQR()">Descargar imagen QR</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Reproductor oculto de YouTube -->
+  <div id="yt-player-hidden"></div>
+
+  <script>
+    let player;
+    let isPlaying = false;
+    let playerReady = false;
+
+    // Cargar API de YouTube IFrame
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player-hidden', {
+        height: '1',
+        width: '1',
+        videoId: '2brTzJXlrdw',
+        playerVars: {
+          'autoplay': 0,
+          'controls': 0,
+          'loop': 1,
+          'playlist': '2brTzJXlrdw'
+        },
+        events: {
+          'onReady': function() {
+            playerReady = true;
+          },
+          'onStateChange': function(event) {
+            const btn = document.getElementById('play-toggle-btn');
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              btn.textContent = 'Pausar';
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              btn.textContent = 'Reproducir';
+            }
+          }
+        }
+      });
+    }
+
+    function openLetter() {
+      const intro = document.getElementById('intro-screen');
+      const letter = document.getElementById('letter-container');
+      intro.classList.add('hidden');
+      letter.style.display = 'block';
+      setTimeout(() => {
+        letter.classList.add('visible');
+      }, 20);
+
+      // Intentar iniciar música al interactuar con "Abrir"
+      if (playerReady && player && typeof player.playVideo === 'function') {
+        player.playVideo();
+      }
+
+      // Prellenar URL si ya está alojada en web
+      if (window.location.protocol.startsWith('http')) {
+        document.getElementById('qr-url-input').value = window.location.href;
+      }
+    }
+
+    function togglePlay() {
+      if (!playerReady || !player) return;
+      if (isPlaying) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    }
+
+    function toggleQrPanel() {
+      const panel = document.getElementById('qr-panel');
+      panel.classList.toggle('open');
+    }
+
+    function generateQR() {
+      const url = document.getElementById('qr-url-input').value.trim();
+      if (!url) {
+        alert('Pega primero el enlace público de la carta.');
+        return;
+      }
+      const box = document.getElementById('qrcode-box');
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: url,
+        width: 180,
+        height: 180,
+        colorDark: "#2c2825",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      document.getElementById('download-qr-btn').style.display = 'inline-block';
+    }
+
+    function downloadQR() {
+      const img = document.querySelector('#qrcode-box img');
+      const canvas = document.querySelector('#qrcode-box canvas');
+      const link = document.createElement('a');
+      link.download = 'codigo-qr-carta.png';
+      if (img && img.src) {
+        link.href = img.src;
+      } else if (canvas) {
+        link.href = canvas.toDataURL('image/png');
+      }
+      link.click();
+    }
+  </script>
+</body>
+</html>
